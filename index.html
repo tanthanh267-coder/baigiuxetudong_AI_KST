@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Giữ Xe Máy Thông Minh AI</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 Global Build -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 overflow-x-hidden">
+
+    <div id="app" class="h-full flex flex-col md:flex-row relative" v-cloak>
+        
+        <!-- SCREEN 1: WELCOME / LOCK SCREEN -->
+        <div v-if="!isSessionActive" class="min-h-screen w-full bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden z-[80]">
+            <!-- Futuristic Background Gradients -->
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-700"></div>
+            
+            <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6 relative z-10">
+                <div class="text-center space-y-2">
+                    <div class="inline-flex p-4 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 mb-2">
+                        <!-- Lock Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h1 class="text-2xl font-black text-white tracking-wide uppercase">SMART PARKING AI</h1>
+                    <p class="text-sm text-slate-400">Vui lòng thiết lập thông tin khởi động hệ thống</p>
+                </div>
+
+                <form @submit.prevent="handleActivateSystem" class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-slate-400 font-bold block flex items-center gap-1.5 uppercase">
+                            <!-- User Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Tên người vận hành:
+                        </label>
+                        <input
+                            type="text"
+                            v-model="tempUserName"
+                            placeholder="Nhập họ tên của bạn..."
+                            class="w-full bg-slate-950 text-slate-100 placeholder-slate-700 font-semibold px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                            required
+                        />
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-slate-400 font-bold block flex items-center gap-1.5 uppercase">
+                            <!-- Calendar Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            Ngày bắt đầu sử dụng:
+                        </label>
+                        <input
+                            type="date"
+                            v-model="tempStartDate"
+                            class="w-full bg-slate-950 text-slate-100 px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                            required
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/10 transition-all text-sm mt-6 uppercase tracking-wider cursor-pointer"
+                    >
+                        <!-- Power Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                        Khởi động bãi xe
+                    </button>
+                </form>
+
+                <div class="border-t border-slate-800/80 pt-4 text-center">
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        Phần mềm hoạt động trực tiếp trên Web, bảo mật dữ liệu cục bộ bằng công nghệ lõi trí tuệ nhân tạo Gemini Vision AI & TTS.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOM CONFIRMATION MODAL -->
+        <div v-if="confirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+                <div class="flex items-start gap-4">
+                    <div :class="['p-3 rounded-xl shrink-0', confirmModal.type === 'danger' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-blue-500/10 text-blue-400 border border-blue-500/20']">
+                        <!-- Alert Circle Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-extrabold text-white text-base leading-tight">{{ confirmModal.title }}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">{{ confirmModal.text }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button
+                        @click="confirmModal = null"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    >
+                        Hủy bỏ
+                    </button>
+                    <button
+                        @click="executeConfirm"
+                        :class="['px-4 py-2 rounded-xl text-xs font-bold text-white transition-all cursor-pointer', confirmModal.type === 'danger' ? 'bg-rose-600 hover:bg-rose-500' : 'bg-blue-600 hover:bg-blue-500']"
+                    >
+                        Xác nhận
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFICATION TOAST -->
+        <div v-if="notification" class="fixed top-4 right-4 z-[90] transition-all">
+            <div :class="['flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl border', 
+                notification.type === 'success' ? 'bg-emerald-950 border-emerald-500 text-emerald-200' :
+                notification.type === 'error' ? 'bg-rose-950 border-rose-500 text-rose-200' :
+                'bg-blue-950 border-blue-500 text-blue-200'
+            ]">
+                <!-- Icons -->
+                <svg v-if="notification.type === 'success'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <svg v-if="notification.type === 'error'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                <svg v-if="notification.type === 'info'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <p class="text-sm font-medium">{{ notification.text }}</p>
+            </div>
+        </div>
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside v-if="isSessionActive" class="w-full md:w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0 z-20">
+            <div class="flex flex-col h-full justify-between">
+                <div>
+                    <!-- Brand Logo -->
+                    <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+                        <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg border border-emerald-500/20">
+                            <!-- Camera Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg leading-tight text-white tracking-wide">SmartParking</h1>
+                            <span class="text-xs text-slate-400 font-medium">Bãi Xe AI Tự Động</span>
+                        </div>
+                    </div>
+
+                    <!-- Nav Items -->
+                    <nav class="p-4 space-y-1.5">
+                        <button
+                            @click="setActiveTab('dashboard')"
+                            :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'dashboard' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <!-- TrendingUp Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                            Tổng quan bãi xe
+                        </button>
+
+                        <button
+                            @click="setActiveTab('camera-in')"
+                            :class="['w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'camera-in' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <div class="flex items-center gap-3">
+                                <!-- LogIn Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                                Cổng Xe VÀO
+                            </div>
+                            <span class="bg-blue-500/20 text-blue-300 text-xs px-2 py-0.5 rounded-full font-bold">Quét</span>
+                        </button>
+
+                        <button
+                            @click="setActiveTab('camera-out')"
+                            :class="['w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'camera-out' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <div class="flex items-center gap-3">
+                                <!-- LogOut Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Cổng Xe RA
+                            </div>
+                            <span class="bg-rose-500/20 text-rose-300 text-xs px-2 py-0.5 rounded-full font-bold">Quét</span>
+                        </button>
+
+                        <button
+                            @click="setActiveTab('parked')"
+                            :class="['w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'parked' ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <div class="flex items-center gap-3">
+                                <!-- Database Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+                                Xe Trong Bãi
+                            </div>
+                            <span class="bg-purple-500/20 text-purple-300 text-xs px-2 py-0.5 rounded-full font-bold">
+                                {{ parkedVehicles.length }}
+                            </span>
+                        </button>
+
+                        <button
+                            @click="setActiveTab('history')"
+                            :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'history' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <!-- History Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline><line x1="12" y1="7" x2="12" y2="12"></line><line x1="12" y1="12" x2="16" y2="14"></line></svg>
+                            Lịch sử ra vào
+                        </button>
+
+                        <button
+                            @click="setActiveTab('settings')"
+                            :class="['w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer', 
+                                activeTab === 'settings' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/50 hover:text-white border border-transparent'
+                            ]"
+                        >
+                            <!-- Settings Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            Cấu hình hệ thống
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Session user details -->
+                    <div class="mx-4 p-3 bg-slate-950/50 rounded-xl border border-slate-800 text-[10px] text-slate-400 space-y-1">
+                        <div class="flex justify-between">
+                            <span>Vận hành:</span>
+                            <span class="font-bold text-emerald-400">{{ userName }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Ngày mở:</span>
+                            <span class="font-bold text-slate-300">{{ formatDate(startDate) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Voice volume control and Exit button -->
+                    <div class="p-4 border-t border-slate-800 bg-slate-950/40 text-xs space-y-3">
+                        <div class="flex justify-between items-center text-slate-400">
+                            <span>Loa thông báo (AI)</span>
+                            <button 
+                                @click="toggleVoice"
+                                :class="['p-1.5 rounded transition-colors cursor-pointer', voiceEnabled ? 'text-emerald-400 hover:bg-emerald-500/10' : 'text-slate-500 hover:bg-slate-800']"
+                            >
+                                <!-- Volume2 Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" :class="['w-4 h-4', voiceEnabled ? 'opacity-100 animate-bounce' : 'opacity-50']" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- EXIT BUTTON -->
+                        <button
+                            @click="requestExitSystem"
+                            class="w-full py-2.5 px-4 bg-rose-950/60 hover:bg-rose-900 text-rose-300 hover:text-white rounded-xl border border-rose-800/40 text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-md uppercase tracking-wider cursor-pointer"
+                        >
+                            <!-- Power Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                            Thoát ứng dụng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main v-if="isSessionActive" class="flex-1 flex flex-col overflow-hidden relative">
+            
+            <!-- TOP STATUS BAR -->
+            <header class="h-16 border-b border-slate-800 bg-slate-900/40 backdrop-blur-md px-6 flex items-center justify-between z-10 shrink-0">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg font-semibold text-slate-100">
+                        <span v-if="activeTab === 'dashboard'">Bảng điều khiển trung tâm</span>
+                        <span v-else-if="activeTab === 'camera-in'">Cổng Xe Vào - Quét Biển Số</span>
+                        <span v-else-if="activeTab === 'camera-out'">Cổng Xe Ra - Soát Vé & Tính Phí Ngày</span>
+                        <span v-else-if="activeTab === 'parked'">Danh Sách Xe Đang Đỗ</span>
+                        <span v-else-if="activeTab === 'history'">Báo Cáo & Lịch Sử Xe Ra Vào</span>
+                        <span v-else-if="activeTab === 'settings'">Thiết Lập Thông Số Bãi Xe</span>
+                    </h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="hidden lg:flex text-xs text-slate-400 gap-4">
+                        <span>Đang đỗ: <b>{{ parkedVehicles.length }}/{{ capacity }} xe</b></span>
+                        <span class="border-l border-slate-700 h-5"></span>
+                        <span>Người trực: <b>{{ userName }}</b></span>
+                        <span class="border-l border-slate-700 h-5"></span>
+                        <span>Đơn giá ngày: <b>{{ formatCurrency(dailyRate) }}</b></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- FULLSCREEN CAMERA SCANNING OVERLAY -->
+            <div v-if="isFullscreenCamera && (activeTab === 'camera-in' || activeTab === 'camera-out')" class="fixed inset-0 bg-slate-950 z-50 flex flex-col justify-between overflow-hidden">
+                <!-- Header -->
+                <div class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 p-4 flex items-center justify-between z-10">
+                    <div class="flex items-center gap-3">
+                        <span :class="['h-3 w-3 rounded-full animate-ping', activeTab === 'camera-in' ? 'bg-blue-400' : 'bg-rose-400']"></span>
+                        <span class="font-bold text-sm text-white">
+                            QUÉT XE {{ activeTab === 'camera-in' ? 'VÀO' : 'RA' }} - TOÀN MÀN HÌNH
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <select 
+                            v-model="selectedCameraId" 
+                            @change="handleCameraChange"
+                            class="bg-slate-950 text-slate-200 text-xs px-3 py-2 rounded-xl border border-slate-800"
+                        >
+                            <option v-for="cam in cameras" :key="cam.deviceId" :value="cam.deviceId">
+                                {{ cam.label || 'Camera ' + (cameras.indexOf(cam) + 1) }}
+                            </option>
+                        </select>
+                        <button 
+                            @click="toggleFullscreenCamera(false)"
+                            class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer"
+                        >
+                            <!-- Minimize2 Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video Frame -->
+                <div class="relative flex-1 bg-black flex items-center justify-center">
+                    <video 
+                        ref="fullscreenVideoRef"
+                        autoplay 
+                        playsinline
+                        muted
+                        class="w-full h-full object-cover transform -scale-x-100" 
+                    ></video>
+                    
+                    <div v-if="cameraStream && !cameraLoading" class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                        <div class="w-11/12 sm:w-2/3 h-2/5 border-4 border-dashed border-emerald-400/60 rounded-3xl flex items-center justify-center">
+                            <span class="bg-emerald-500/20 text-emerald-300 text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wider backdrop-blur-md">
+                                Căn biển số xe vào khung ngắm này
+                            </span>
+                        </div>
+                    </div>
+
+                    <div v-if="isScanning" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-3 z-30">
+                        <svg class="animate-spin text-emerald-400 w-9 h-9" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <p class="text-emerald-400 font-bold text-base">Gemini AI Đang Nhận Diện...</p>
+                    </div>
+                </div>
+
+                <!-- Control Bar -->
+                <div class="bg-slate-900/95 backdrop-blur-md border-t border-slate-800 p-5 space-y-4 z-10 shrink-0">
+                    <div class="flex flex-col sm:flex-row items-center gap-4 justify-between">
+                        <div class="w-full sm:w-auto flex-1 max-w-sm">
+                            <span class="text-[10px] text-slate-400 font-bold block mb-1">BIỂN SỐ NHẬN DIỆN ĐƯỢC:</span>
+                            <input 
+                                type="text" 
+                                v-model="manualPlate"
+                                placeholder="Chờ quét biển số hoặc điền tay"
+                                class="w-full bg-slate-950 text-slate-100 placeholder-slate-700 font-bold tracking-widest text-lg text-center uppercase py-2 px-3 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500"
+                            />
+                        </div>
+                        <div class="w-full sm:w-auto flex flex-wrap gap-2 justify-end">
+                          <button
+                            @click="captureAndScan"
+                            :disabled="!cameraStream || isScanning || cameraLoading"
+                            class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 text-sm shadow-xl cursor-pointer"
+                          >
+                            <!-- Camera Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                            CHỤP & QUÉT AI
+                          </button>
+
+                          <button
+                            v-if="activeTab === 'camera-in'"
+                            @click="confirmCheckIn"
+                            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 text-sm shadow-xl cursor-pointer"
+                          >
+                            XÁC NHẬN XE VÀO
+                          </button>
+                          <button
+                            v-else
+                            @click="confirmCheckOut"
+                            class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 text-sm shadow-xl cursor-pointer"
+                          >
+                            TÍNH PHÍ XE RA
+                          </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE CONTENT CONTAINER -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+              
+                <!-- TAB 1: DASHBOARD -->
+                <div v-if="activeTab === 'dashboard'" class="space-y-6">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 font-medium">Hiện tại trong bãi</span>
+                                <h3 class="text-3xl font-bold mt-1 text-white">{{ parkedVehicles.length }} <span class="text-sm font-normal text-slate-500">/ {{ capacity }}</span></h3>
+                                <div class="mt-2 flex items-center gap-1.5 text-xs">
+                                    <span :class="['px-1.5 py-0.5 rounded font-medium', currentOccupancyRate > 80 ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400']">
+                                        Lấp đầy {{ currentOccupancyRate }}%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-4 bg-purple-500/10 text-purple-400 rounded-2xl border border-purple-500/20">
+                                <!-- Database Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 font-medium">Lượt xe VÀO hôm nay</span>
+                                <h3 class="text-3xl font-bold mt-1 text-blue-400">{{ entriesToday }} <span class="text-sm font-normal text-slate-500">lượt</span></h3>
+                                <span class="text-xs text-slate-500 block mt-2">Check-in thành công</span>
+                            </div>
+                            <div class="p-4 bg-blue-500/10 text-blue-400 rounded-2xl border border-blue-500/20">
+                                <!-- LogIn Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 font-medium">Lượt xe RA hôm nay</span>
+                                <h3 class="text-3xl font-bold mt-1 text-rose-400">{{ vehiclesToday }} <span class="text-sm font-normal text-slate-500">lượt</span></h3>
+                                <span class="text-xs text-slate-500 block mt-2">Tổng lượt thu phí xuất bến</span>
+                            </div>
+                            <div class="p-4 bg-rose-500/10 text-rose-400 rounded-2xl border border-rose-500/20">
+                                <!-- LogOut Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 font-medium">Doanh thu phí ngày</span>
+                                <h3 class="text-3xl font-bold mt-1 text-emerald-400">{{ formatCurrency(totalRevenue) }}</h3>
+                                <span class="text-xs text-slate-500 block mt-2">Đã cộng dồn giao dịch thực tế</span>
+                            </div>
+                            <div class="p-4 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20">
+                                <!-- DollarSign Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Launch Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 h-32 w-32 bg-blue-500/5 rounded-full blur-3xl -mr-10 -mt-10 transition-all"></div>
+                            <h4 class="text-lg font-semibold text-white mb-2">Cổng Xe Vào</h4>
+                            <p class="text-sm text-slate-400 mb-6 leading-relaxed">Tiếp nhận xe máy, chụp góc xiên biển số phía sau bằng camera AI tự động đọc lưu vào hệ thống bảo mật cao.</p>
+                            <button 
+                                @click="setActiveTab('camera-in')"
+                                class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-2xl text-sm font-medium shadow-lg transition-all cursor-pointer"
+                            >
+                                Open Check-In
+                            </button>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 h-32 w-32 bg-rose-500/5 rounded-full blur-3xl -mr-10 -mt-10 transition-all"></div>
+                            <h4 class="text-lg font-semibold text-white mb-2">Cổng Xe Ra</h4>
+                            <p class="text-sm text-slate-400 mb-6 leading-relaxed">Đối soát ảnh cũ chụp khi xe vào, tự động tính tiền gửi xe theo biểu phí ban hành và in lịch sử lưu.</p>
+                            <button 
+                                @click="setActiveTab('camera-out')"
+                                class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white px-5 py-3 rounded-2xl text-sm font-medium shadow-lg transition-all"
+                            >
+                                Open Check-Out
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities Tables -->
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <!-- 4 Xe mới vào -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="font-semibold text-slate-100 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+                                    Mới đỗ xe vào gần đây
+                                </h4>
+                                <button @click="setActiveTab('parked')" class="text-xs text-blue-400 hover:underline">Xem thêm</button>
+                            </div>
+                            <div v-if="parkedVehicles.length === 0" class="py-8 text-center text-slate-500 text-sm">
+                                Hiện tại không có xe trong bãi
+                            </div>
+                            <div v-else class="space-y-3">
+                                <div v-for="vehicle in parkedVehicles.slice(0, 4)" :key="vehicle.id" class="flex items-center justify-between p-3 bg-slate-950/50 border border-slate-800/80 rounded-xl hover:border-slate-700 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <img 
+                                            :src="vehicle.image" 
+                                            alt="Xe" 
+                                            class="w-12 h-12 object-cover rounded-lg border border-slate-800"
+                                            @error="handleImageError"
+                                        />
+                                        <div>
+                                            <span class="text-sm font-bold text-white tracking-wide block">{{ vehicle.licensePlate }}</span>
+                                            <span class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                                <!-- Clock Icon -->
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                                {{ formatTime(vehicle.entryTime) }} - {{ formatDate(vehicle.entryTime) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <span class="bg-blue-500/10 text-blue-400 text-xs px-2 py-1 rounded font-medium">Vào bãi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 Giao dịch ra gần nhất -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="font-semibold text-slate-100 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 bg-rose-400 rounded-full"></span>
+                                    Mới xuất bến / Rút tiền
+                                </h4>
+                                <button @click="setActiveTab('history')" class="text-xs text-rose-400 hover:underline">Xem thêm</button>
+                            </div>
+                            <div v-if="history.length === 0" class="py-8 text-center text-slate-500 text-sm">
+                                Chưa có lượt giao dịch ra hôm nay
+                            </div>
+                            <div v-else class="space-y-3">
+                                <div v-for="record in history.slice(0, 4)" :key="record.id" class="flex items-center justify-between p-3 bg-slate-950/50 border border-slate-800/80 rounded-xl hover:border-slate-700 transition-colors">
+                                    <div class="flex items-center gap-3">
+                                        <img 
+                                            :src="record.entryImage" 
+                                            alt="Xe" 
+                                            class="w-12 h-12 object-cover rounded-lg border border-slate-800"
+                                            @error="handleImageError"
+                                        />
+                                        <div>
+                                            <span class="text-sm font-bold text-white tracking-wide block">{{ record.licensePlate }}</span>
+                                            <span class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                                <!-- Clock Icon -->
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                                {{ formatTime(record.exitTime) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-sm font-bold text-emerald-400 block">{{ formatCurrency(record.fee) }}</span>
+                                        <span class="text-[10px] text-slate-500">Đã thanh toán</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2 & 3: CAMERA IN / OUT PORTALS -->
+                <div v-if="activeTab === 'camera-in' || activeTab === 'camera-out'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- CỘT TRÁI: CAMERA VIEW (7 cột) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 relative flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                                <span :class="['px-3 py-1.5 rounded-full text-xs font-semibold uppercase flex items-center gap-2', 
+                                    activeTab === 'camera-in' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                                ]">
+                                    <span :class="['w-2 h-2 rounded-full', isCameraOn ? 'animate-ping' : '', activeTab === 'camera-in' ? 'bg-blue-400' : 'bg-rose-400']"></span>
+                                    CỔNG XE {{ activeTab === 'camera-in' ? 'VÀO' : 'RA' }} ĐANG HOẠT ĐỘNG
+                                </span>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select 
+                                        :disabled="!isCameraOn"
+                                        v-model="selectedCameraId" 
+                                        @change="handleCameraChange"
+                                        class="bg-slate-950 text-slate-200 text-xs px-2.5 py-1.5 rounded-xl border border-slate-800 focus:outline-none disabled:opacity-50"
+                                    >
+                                        <option v-for="cam in cameras" :key="cam.deviceId" :value="cam.deviceId">
+                                            {{ cam.label || 'Camera ' + (cameras.indexOf(cam) + 1) }}
+                                        </option>
+                                    </select>
+
+                                    <button
+                                        @click="toggleCameraOnOff"
+                                        :class="['p-1.5 rounded-xl border text-xs flex items-center gap-1.5 font-semibold transition-all cursor-pointer', 
+                                            isCameraOn ? 'bg-rose-500/10 text-rose-400 border-rose-500/20 hover:bg-rose-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
+                                        ]"
+                                    >
+                                        <!-- Video / VideoOff Icons -->
+                                        <svg v-if="isCameraOn" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1m5 10.5a4 4 0 1 1-5.14-5.14M21 21l-3-3m3-11l-4 3v6l4 3V7z"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                        <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                                        <span>{{ isCameraOn ? "Tắt" : "Bật Cam" }}</span>
+                                    </button>
+
+                                    <button
+                                        @click="toggleFullscreenCamera(true)"
+                                        class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 text-xs flex items-center gap-1 font-semibold cursor-pointer"
+                                    >
+                                        <!-- Maximize2 Icon -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                                        <span>Toàn Màn Hình</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Camera frame render -->
+                            <div class="relative aspect-video bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex items-center justify-center">
+                                <video 
+                                    v-show="isCameraOn && cameraStream"
+                                    ref="videoRef"
+                                    autoplay 
+                                    playsinline
+                                    muted
+                                    class="w-full h-full object-cover transform -scale-x-100" 
+                                ></video>
+                                <div v-if="!isCameraOn || !cameraStream" class="text-center p-6 space-y-3">
+                                    <!-- Camera Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-700 mx-auto animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                    <p class="text-slate-400 text-sm font-medium">
+                                        {{ !isCameraOn ? "Camera đã tắt. Hãy nhấn nút Bật Cam phía trên." : "Hệ thống đang yêu cầu camera..." }}
+                                    </p>
+                                </div>
+
+                                <div v-if="cameraLoading && isCameraOn" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center space-y-3 z-10">
+                                    <svg class="animate-spin text-emerald-400 w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                    <p class="text-slate-300 font-semibold text-sm">Đang kết nối camera...</p>
+                                </div>
+
+                                <div v-if="cameraStream && isCameraOn && !cameraLoading" class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                                    <div class="w-2/3 h-1/2 border-2 border-dashed border-emerald-500/50 rounded-xl flex items-center justify-center">
+                                        <span class="bg-emerald-500/10 text-emerald-400 text-[10px] px-2 py-1 rounded font-bold uppercase tracking-wider backdrop-blur-sm">
+                                            Đưa biển số xe vào khung ngắm này
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div v-if="isScanning" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-3 z-20">
+                                    <svg class="animate-spin text-emerald-400 w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                    <p class="text-emerald-400 font-semibold text-sm">Gemini AI Đang Đọc Biển Số...</p>
+                                </div>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                <button
+                                    @click="captureAndScan"
+                                    :disabled="!cameraStream || isScanning || cameraLoading || !isCameraOn"
+                                    class="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold py-3 px-4 rounded-2xl shadow-lg transition-all cursor-pointer"
+                                >
+                                    <!-- Camera Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                    Chụp & Quét AI
+                                </button>
+
+                                <label class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 px-4 rounded-2xl cursor-pointer transition-all shrink-0">
+                                    <!-- ImageIcon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                    <span>Tải ảnh</span>
+                                    <input type="file" accept="image/*" class="hidden" @change="handleFileUpload" />
+                                </label>
+
+                                <button
+                                    @click="generateMockVehicle(activeTab === 'camera-in' ? 'in' : 'out')"
+                                    class="inline-flex items-center justify-center gap-2 bg-purple-950 text-purple-300 hover:bg-purple-900 border border-purple-800 font-semibold py-3 px-4 rounded-2xl transition-all cursor-pointer"
+                                >
+                                    Giả lập xe mẫu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: QUY TRÌNH RA/VÀO (5 cột) -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6">
+                            <h4 class="font-semibold text-white border-b border-slate-800 pb-3">Kết quả phân tích & Chốt dữ liệu</h4>
+
+                            <!-- Capture preview -->
+                            <div v-if="scanResult" class="space-y-3">
+                                <span class="text-xs text-slate-400 font-medium block">Ảnh chụp hiện tại:</span>
+                                <div class="relative aspect-video bg-black rounded-2xl overflow-hidden border border-slate-800">
+                                    <img :src="scanResult.image" alt="Xe quét" class="w-full h-full object-cover" />
+                                    <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md text-[10px] text-slate-400 px-2 py-0.5 rounded">
+                                        Đã chụp
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="border border-dashed border-slate-800 bg-slate-950/30 rounded-2xl p-8 text-center text-slate-500 text-sm">
+                                <!-- ImageIcon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto text-slate-800 mb-2 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                Chưa có hình ảnh quét. Hãy nhấn nút Chụp ở khung bên trái.
+                            </div>
+
+                            <!-- Manual plate form -->
+                            <div class="space-y-2">
+                                <label class="text-xs text-slate-400 font-medium block">Biển số nhận diện:</label>
+                                <div class="relative">
+                                    <input 
+                                        type="text" 
+                                        v-model="manualPlate" 
+                                        placeholder="Nhập thủ công hoặc quét biển số" 
+                                        class="w-full bg-slate-950 text-slate-100 placeholder-slate-600 font-bold tracking-widest text-xl text-center uppercase py-3.5 px-4 rounded-2xl border-2 border-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Calculate fee for check-out -->
+                            <div v-if="activeTab === 'camera-out' && manualPlate" class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-4">
+                                <div v-if="!findParkedVehicle(manualPlate)" class="text-center p-2 text-rose-400 text-sm flex items-center justify-center gap-2">
+                                    <!-- AlertCircle Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                    Không tìm thấy xe này trong bãi!
+                                </div>
+                                <div v-else class="space-y-4">
+                                    <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full font-bold uppercase">
+                                        Khớp thành công
+                                    </span>
+                                    
+                                    <div class="grid grid-cols-2 gap-4 pt-2">
+                                        <div class="space-y-1">
+                                            <span class="text-[10px] text-slate-500 block">Thời điểm vào:</span>
+                                            <span class="text-xs font-semibold text-slate-300">
+                                                {{ formatTime(findParkedVehicle(manualPlate).entryTime) }} - {{ formatDate(findParkedVehicle(manualPlate).entryTime) }}
+                                            </span>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <span class="text-[10px] text-slate-500 block">Thời gian đỗ xe:</span>
+                                            <span class="text-xs font-semibold text-slate-300 block">
+                                                {{ calculateDurationStr(findParkedVehicle(manualPlate).entryTime) }}
+                                            </span>
+                                            <span class="text-[10px] text-emerald-400">
+                                                (Quy đổi tính: {{ calculateDaysToCharge(findParkedVehicle(manualPlate).entryTime) }} ngày)
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Compare Entry vs Exit Images -->
+                                    <div class="grid grid-cols-2 gap-2 border-t border-slate-900 pt-3">
+                                        <div>
+                                            <span class="text-[10px] text-slate-500 block mb-1">Ảnh lúc vào:</span>
+                                            <div class="aspect-video rounded-lg overflow-hidden border border-slate-900">
+                                                <img :src="findParkedVehicle(manualPlate).image" alt="Ảnh vào" class="w-full h-full object-cover" />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-500 block mb-1">Ảnh lúc ra:</span>
+                                            <div class="aspect-video rounded-lg overflow-hidden border border-slate-900">
+                                                <img :src="scanResult ? scanResult.image : findParkedVehicle(manualPlate).image" alt="Ảnh ra" class="w-full h-full object-cover" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bill card -->
+                                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-800 flex justify-between items-center mt-2">
+                                        <div>
+                                            <span class="text-xs text-slate-400">Đơn giá phí ngày:</span>
+                                            <span class="text-xs text-slate-500 block">{{ formatCurrency(dailyRate) }}/ngày</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-xs text-slate-400 block">Tổng thanh toán:</span>
+                                            <span class="text-2xl font-bold text-emerald-400">
+                                                {{ formatCurrency(calculateDaysToCharge(findParkedVehicle(manualPlate).entryTime) * dailyRate) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit action button -->
+                            <button
+                                v-if="activeTab === 'camera-in'"
+                                @click="confirmCheckIn"
+                                class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+                            >
+                                <!-- LogIn Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                                Xác Nhận Vào Bến
+                            </button>
+                            <button
+                                v-else
+                                @click="confirmCheckOut"
+                                class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+                            >
+                                <!-- LogOut Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Tính Phí & Cho Xe Ra
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TAB 4: PARKED VEHICLES (XE TRONG BÃI) -->
+                <div v-if="activeTab === 'parked'" class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">Danh sách xe đang gửi đỗ ({{ parkedVehicles.length }})</h3>
+                            <p class="text-slate-400 text-xs">Các phương tiện hiện có mặt thực tế trong bãi gửi xe.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="relative">
+                                <!-- Search Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-3 text-slate-500 w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <input 
+                                    type="text" 
+                                    placeholder="Tìm biển số trong bãi..." 
+                                    v-model="parkedSearchQuery"
+                                    class="bg-slate-950 text-xs text-slate-200 pl-9 pr-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 w-48"
+                                />
+                            </div>
+
+                            <button 
+                                v-if="parkedSearchQuery"
+                                @click="parkedSearchQuery = ''"
+                                class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-3 py-2.5 rounded-xl transition-all cursor-pointer"
+                            >
+                                Xoá Lọc
+                            </button>
+
+                            <button 
+                                @click="requestClearData('parked')"
+                                :disabled="parkedVehicles.length === 0"
+                                class="bg-rose-950 text-rose-400 hover:bg-rose-900 border border-rose-800 text-xs px-3 py-2.5 rounded-xl flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+                            >
+                                <!-- Trash2 Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                Giải phóng bãi
+                              </button>
+                        </div>
+                    </div>
+
+                    <div v-if="parkedVehicles.length === 0" class="py-16 text-center text-slate-500 space-y-3">
+                        <!-- Database Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+                        <p>Bãi xe hiện tại trống rỗng.</p>
+                        <button 
+                            @click="setActiveTab('camera-in')"
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+                        >
+                            <!-- PlusCircle Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                            Check-in Xe Mới
+                        </button>
+                    </div>
+
+                    <div v-else-if="filteredParkedVehicles.length === 0" class="py-16 text-center text-slate-500 space-y-3">
+                        <!-- Search Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto text-slate-800 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <p>Không tìm thấy xe đỗ nào khớp biển số "{{ parkedSearchQuery }}".</p>
+                    </div>
+
+                    <div v-else class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+                                <tr>
+                                    <th class="py-4 px-4">Ảnh Chụp Xe</th>
+                                    <th class="py-4 px-4">Biển Số Xe</th>
+                                    <th class="py-4 px-4">Thời Gian Vào</th>
+                                    <th class="py-4 px-4">Đã Đỗ Được</th>
+                                    <th class="py-4 px-4 text-right">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <tr v-for="vehicle in filteredParkedVehicles" :key="vehicle.id" class="hover:bg-slate-950/40 transition-colors">
+                                    <td class="py-4 px-4">
+                                        <div class="h-14 w-24 bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+                                            <img :src="vehicle.image" :alt="vehicle.licensePlate" class="w-full h-full object-cover" @error="handleImageError" />
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4 font-bold text-white tracking-wider text-base">{{ vehicle.licensePlate }}</td>
+                                    <td class="py-4 px-4">
+                                        <span class="block font-medium">{{ formatTime(vehicle.entryTime) }}</span>
+                                        <span class="text-xs text-slate-500">{{ formatDate(vehicle.entryTime) }}</span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-950 text-slate-300 border border-slate-800">
+                                            <!-- Clock Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                            {{ calculateDurationStr(vehicle.entryTime) }}
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-4 text-right">
+                                        <button
+                                            @click="requestVehicleCheckOut(vehicle.licensePlate)"
+                                            class="bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-semibold py-1.5 px-3 rounded-lg border border-rose-500/20 transition-all inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <!-- LogOut Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                            Cho xe ra
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: HISTORY LOG (LỊCH SỬ RA VÀO) -->
+                <div v-if="activeTab === 'history'" class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">Lịch sử thu phí ra vào</h3>
+                            <p class="text-slate-400 text-xs">Dữ liệu tổng quan tất cả hoạt động thanh toán bãi xe.</p>
+                        </div>
+
+                        <!-- Filters Row -->
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="relative">
+                                <!-- Search Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-3 text-slate-500 w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                <input 
+                                    type="text" 
+                                    placeholder="Tìm kiếm biển số..." 
+                                    v-model="searchQuery"
+                                    class="bg-slate-950 text-xs text-slate-200 pl-9 pr-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 w-48"
+                                />
+                            </div>
+
+                            <input 
+                                type="date" 
+                                v-model="filterDate"
+                                class="bg-slate-950 text-xs text-slate-200 px-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500"
+                            />
+
+                            <button 
+                                v-if="filterDate"
+                                @click="filterDate = ''"
+                                class="bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 px-3 py-2.5 rounded-xl transition-all cursor-pointer"
+                            >
+                                Xoá Lọc
+                            </button>
+
+                            <button 
+                                v-if="filterDate"
+                                @click="requestDeleteHistoryByDate(filterDate)"
+                                class="bg-rose-950/60 text-rose-300 hover:bg-rose-900/80 border border-rose-800/60 text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                                title="Chỉ xóa những bản ghi của ngày đã lọc"
+                            >
+                                <!-- Trash2 Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                Xoá lịch sử ngày này
+                            </button>
+
+                            <button 
+                                @click="requestClearData('history')"
+                                :disabled="history.length === 0"
+                                class="bg-rose-950 text-rose-400 hover:bg-rose-900 border border-rose-800 text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+                            >
+                                <!-- Trash2 Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                Xoá tất cả nhật ký
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-if="filteredHistory.length === 0" class="py-16 text-center text-slate-500 space-y-3">
+                        <!-- History Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline><line x1="12" y1="7" x2="12" y2="12"></line><line x1="12" y1="12" x2="16" y2="14"></line></svg>
+                        <p>Không tìm thấy bản ghi nhật ký nào khớp bộ lọc.</p>
+                    </div>
+
+                    <div v-else class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
+                                <tr>
+                                    <th class="py-4 px-4">Ảnh Vào/Ra</th>
+                                    <th class="py-4 px-4">Biển Số Xe</th>
+                                    <th class="py-4 px-4">Thời Gian Vào</th>
+                                    <th class="py-4 px-4">Thời Gian Ra</th>
+                                    <th class="py-4 px-4">Thời Gian Đỗ</th>
+                                    <th class="py-4 px-4 text-right">Phí Thu</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <tr v-for="record in filteredHistory" :key="record.id" class="hover:bg-slate-950/40 transition-colors">
+                                    <td class="py-4 px-4">
+                                        <div class="flex gap-2.5">
+                                            <div class="h-10 w-16 bg-slate-950 rounded border border-slate-800 overflow-hidden relative group">
+                                                <img :src="record.entryImage" alt="Vào" class="w-full h-full object-cover" @error="handleImageError" />
+                                                <span class="absolute bottom-0 inset-x-0 bg-blue-600/80 text-[7px] text-center text-white py-0.5">Vào</span>
+                                            </div>
+                                            <div class="h-10 w-16 bg-slate-950 rounded border border-slate-800 overflow-hidden relative group">
+                                                <img :src="record.exitImage" alt="Ra" class="w-full h-full object-cover" @error="handleImageError" />
+                                                <span class="absolute bottom-0 inset-x-0 bg-rose-600/80 text-[7px] text-center text-white py-0.5">Ra</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 px-4 font-bold text-white tracking-wider text-base">{{ record.licensePlate }}</td>
+                                    <td class="py-4 px-4 text-xs">
+                                        <span class="block font-medium text-slate-300">{{ formatTime(record.entryTime) }}</span>
+                                        <span class="text-slate-500">{{ formatDate(record.entryTime) }}</span>
+                                    </td>
+                                    <td class="py-4 px-4 text-xs">
+                                        <span class="block font-medium text-slate-300">{{ formatTime(record.exitTime) }}</span>
+                                        <span class="text-slate-500">{{ formatDate(record.exitTime) }}</span>
+                                    </td>
+                                    <td class="py-4 px-4 text-xs font-semibold text-slate-400">{{ calculateHistoricalDuration(record.entryTime, record.exitTime) }}</td>
+                                    <td class="py-4 px-4 text-right font-bold text-emerald-400 text-base">
+                                        {{ formatCurrency(record.fee) }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 6: SETTINGS (CẤU HÌNH) -->
+                <div v-if="activeTab === 'settings'" class="max-w-3xl bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">Cấu hình hệ thống thông minh</h3>
+                        <p class="text-slate-400 text-xs">Điều chỉnh các thông số biểu phí, sức chứa, tài khoản vận hành và tùy chọn giọng nói AI.</p>
+                    </div>
+
+                    <!-- Gemini API Key setting -->
+                    <div class="border-t border-slate-800 pt-6 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <!-- Shield Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            <h4 class="text-sm font-semibold text-white">Cấu hình Google Gemini AI API Key</h4>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-xs text-slate-400 font-bold block">Gemini API Key (Dùng để nhận diện biển số AI):</label>
+                            <input 
+                                type="password" 
+                                v-model="geminiApiKey"
+                                placeholder="Dán Gemini API Key của bạn tại đây..."
+                                class="w-full bg-slate-950 text-slate-100 font-mono px-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 text-sm"
+                            />
+                            <p class="text-[10px] text-slate-500 leading-relaxed">
+                                Đăng ký nhận API Key miễn phí tại Google AI Studio để tính năng đọc biển số AI qua camera hoạt động chuẩn xác.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- User and date setting -->
+                    <div class="border-t border-slate-800 pt-6 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <!-- User Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <h4 class="text-sm font-semibold text-white">Thông tin tài khoản & Thời gian vận hành</h4>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-xs text-slate-400 font-bold block">Tên người sử dụng (Người vận hành bãi):</label>
+                                <input 
+                                    type="text" 
+                                    v-model="userName"
+                                    class="w-full bg-slate-950 text-slate-100 font-semibold px-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 text-sm"
+                                />
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-xs text-slate-400 font-bold block">Ngày bắt đầu sử dụng:</label>
+                                <input 
+                                    type="date" 
+                                    v-model="startDate"
+                                    class="w-full bg-slate-950 text-slate-100 font-semibold px-4 py-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 text-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TÙY CHỌN GIỌNG ĐỌC AI -->
+                    <div class="border-t border-slate-800 pt-6 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <!-- Volume2 Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            <h4 class="text-sm font-semibold text-white">Tùy chọn giọng nói AI thông báo (5 Giọng đọc)</h4>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Lựa chọn 1 trong 5 cấu hình giọng nam hoặc nữ phù hợp nhất với loa phát thanh tại bãi giữ xe của bạn. Nhấn **Nghe thử** để kiểm tra âm sắc ngay lập tức.
+                        </p>
+
+                        <!-- Grid 5 Giọng Đọc -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                            <div 
+                                v-for="profile in voiceProfiles"
+                                :key="profile.id"
+                                @click="selectVoiceProfile(profile.id)"
+                                :class="['p-4 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between space-y-3 relative overflow-hidden group', 
+                                    selectedVoiceProfile === profile.id ? 'bg-emerald-500/10 border-emerald-500 shadow-lg shadow-emerald-500/5' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                                ]"
+                            >
+                                <div v-if="selectedVoiceProfile === profile.id" class="absolute top-0 right-0 bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-bl-lg text-[9px] font-bold uppercase tracking-wider flex items-center gap-0.5">
+                                    <!-- Check Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    Đang dùng
+                                </div>
+
+                                <div class="space-y-1">
+                                    <h5 class="font-bold text-xs text-white group-hover:text-emerald-400 transition-colors">
+                                        {{ profile.name }}
+                                    </h5>
+                                    <span :class="['inline-block text-[9px] font-bold px-1.5 py-0.5 rounded-full border', 
+                                        profile.gender === 'female' ? 'bg-pink-500/10 text-pink-400 border-pink-500/20' :
+                                        profile.gender === 'male' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' :
+                                        'bg-purple-500/10 text-purple-400 border-purple-500/20'
+                                    ]">
+                                        {{ profile.gender === 'female' ? 'Giọng Nữ' : profile.gender === 'male' ? 'Giọng Nam' : 'Robot AI' }}
+                                    </span>
+                                    <p class="text-[10px] text-slate-500 leading-relaxed pt-1.5">{{ profile.desc }}</p>
+                                </div>
+
+                                <button
+                                    @click.stop="testVoiceProfile(profile.id)"
+                                    class="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[10px] py-1.5 rounded-lg text-slate-300 font-bold tracking-wide transition-all cursor-pointer"
+                                >
+                                    🔊 Nghe thử giọng này
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BIỂU PHÍ & SỨC CHỨA -->
+                    <div class="space-y-6 border-t border-slate-800 pt-6">
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-200 block">Đơn giá phí gửi xe máy theo ngày (VND/ngày):</label>
+                            <div class="flex gap-3">
+                                <input 
+                                    type="number" 
+                                    v-model="dailyRate"
+                                    class="bg-slate-950 text-slate-100 font-semibold px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 max-w-[200px]"
+                                />
+                                <span class="self-center text-slate-400 text-sm">VND/ngày gửi xe</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Mặc định: 10.000đ/ngày. Đơn giá này được nhân lên theo số ngày gửi (làm tròn lên ngày tiếp theo).</p>
+                        </div>
+
+                        <div class="space-y-2 pt-4">
+                            <label class="text-sm font-medium text-slate-200 block">Sức chứa tối đa của bãi đỗ (Xe):</label>
+                            <input 
+                                type="number" 
+                                v-model="capacity"
+                                class="bg-slate-950 text-slate-100 font-semibold px-4 py-3 rounded-xl border border-slate-800 focus:outline-none focus:border-emerald-500 max-w-[200px]"
+                            />
+                            <p class="text-xs text-slate-500">Sức chứa dùng để cảnh báo an toàn lấp đầy bãi đỗ xe khi bãi quá tải.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="h-12 border-t border-slate-800/60 bg-slate-950 px-6 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>Người vận hành: <b class="text-emerald-500">{{ userName }}</b> • Ngày mở bãi: <b>{{ formatDate(startDate) }}</b></span>
+                <span class="flex items-center gap-1 hidden sm:inline">
+                    Công nghệ: <b class="text-emerald-500">Gemini 2.5 AI & Web Audio HTML WebApp</b>
+                </span>
+            </footer>
+
+            <!-- Hidden Canvas for screenshots -->
+            <canvas ref="canvasRef" class="hidden"></canvas>
+
+        </main>
+    </div>
+
+    <script>
+        const DEFAULT_DAILY_RATE = 10000;
+        const DEFAULT_CAPACITY = 50;
+        const apiKey = ""; // Khai báo dự phòng tránh lỗi ReferenceError
+
+        const { createApp, ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } = Vue;
+
+        // Cấu hình giọng đọc mẫu tương ứng React
+        const VOICE_PROFILES = [
+            { 
+                id: 'female-standard', 
+                name: 'Giọng Nữ Trợ Lý (Thân thiện)', 
+                gender: 'female', 
+                pitch: 1.10, 
+                rate: 0.82, 
+                desc: 'Giọng đọc nữ thanh lịch, ấm áp, phát âm rõ ràng, tốc độ vừa phải rất dễ nghe.' 
+            },
+            { 
+                id: 'female-gentle', 
+                name: 'Giọng Nữ Nhẹ Nhàng (Chậm rãi)', 
+                gender: 'female', 
+                pitch: 1.16, 
+                rate: 0.76, 
+                desc: 'Giọng nữ ngọt ngào, dịu dàng, phát âm chậm rãi cực kỳ thân thiện.' 
+            },
+            { 
+                id: 'male-warm', 
+                name: 'Giọng Nam Trầm Ấm', 
+                gender: 'male', 
+                pitch: 0.80, 
+                rate: 0.82, 
+                desc: 'Giọng đọc nam trầm ấm, vững vàng và thân thiện.' 
+            },
+            { 
+                id: 'male-authoritative', 
+                name: 'Giọng Nam Dứt Khoát', 
+                gender: 'male', 
+                pitch: 0.85, 
+                rate: 0.90, 
+                desc: 'Giọng nam đĩnh đạc, nhanh nhẹn, phong thái chuyên nghiệp.' 
+            },
+            { 
+                id: 'ai-robotic', 
+                name: 'Giọng Robot Tương Lai (AI)', 
+                gender: 'neutral', 
+                pitch: 1.30, 
+                rate: 0.95, 
+                desc: 'Tông giọng trợ lý ảo máy móc, dứt khoát kiểu tương lai khoa học viễn tưởng.' 
+            }
+        ];
+
+        createApp({
+            setup() {
+                const activeTab = ref('dashboard');
+                const isSessionActive = ref(false);
+                const userName = ref('');
+                const startDate = ref('');
+                
+                const tempUserName = ref('');
+                const tempStartDate = ref(new Date().toISOString().split('T')[0]);
+
+                const parkedVehicles = ref([]);
+                const history = ref([]);
+                const dailyRate = ref(DEFAULT_DAILY_RATE);
+                const capacity = ref(DEFAULT_CAPACITY);
+                
+                const confirmModal = ref(null); // { title, text, onConfirm, type }
+
+                const isScanning = ref(false);
+                const cameraLoading = ref(false);
+                const cameraStream = ref(null);
+                const cameras = ref([]);
+                const selectedCameraId = ref('');
+                const scanResult = ref(null);
+                const manualPlate = ref('');
+                const voiceEnabled = ref(true);
+                const notification = ref(null);
+
+                const selectedVoiceProfile = ref('female-standard');
+                const systemVoices = ref([]);
+                const isCameraOn = ref(true);
+                const isFullscreenCamera = ref(false);
+
+                const searchQuery = ref('');
+                const parkedSearchQuery = ref('');
+                const filterDate = ref('');
+                const geminiApiKey = ref('');
+
+                // Refs to templates
+                const videoRef = ref(null);
+                const fullscreenVideoRef = ref(null);
+                const canvasRef = ref(null);
+
+                // Hàm điều phối tab hoạt động mượt mà kèm âm thanh bíp phản hồi nhanh
+                const setActiveTab = (tab) => {
+                    playInstantBeep('neutral');
+                    activeTab.value = tab;
+                };
+
+                // Load initial data on mount
+                onMounted(() => {
+                    const savedParked = localStorage.getItem('smart_parking_parked');
+                    const savedHistory = localStorage.getItem('smart_parking_history');
+                    const savedSettings = localStorage.getItem('smart_parking_settings');
+                    const savedVoice = localStorage.getItem('smart_parking_voice_profile');
+                    const savedUserSession = localStorage.getItem('smart_parking_user_session');
+                    const savedApiKey = localStorage.getItem('smart_parking_gemini_api_key');
+
+                    if (savedApiKey) {
+                        geminiApiKey.value = savedApiKey;
+                    }
+
+                    if (savedUserSession) {
+                        const session = JSON.parse(savedUserSession);
+                        userName.value = session.userName || 'Quản trị viên';
+                        startDate.value = session.startDate || new Date().toISOString().split('T')[0];
+                        isSessionActive.value = true;
+                    }
+
+                    if (savedParked) {
+                        parkedVehicles.value = JSON.parse(savedParked);
+                    } else {
+                        // Mock Initial vehicles list
+                        const mockParked = [
+                            {
+                                id: 'mock-1',
+                                licensePlate: '59-S3 888.88',
+                                entryTime: new Date(Date.now() - 2.5 * 24 * 3600 * 1000).toISOString(),
+                                image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                                isDemo: true
+                            },
+                            {
+                                id: 'mock-2',
+                                licensePlate: '29-P1 567.89',
+                                entryTime: new Date(Date.now() - 5.1 * 24 * 3600 * 1000).toISOString(),
+                                image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                                isDemo: true
+                            },
+                            {
+                                id: 'mock-3',
+                                licensePlate: '43-E1 999.09',
+                                entryTime: new Date(Date.now() - 0.3 * 24 * 3600 * 1000).toISOString(),
+                                image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                                isDemo: true
+                            }
+                        ];
+                        parkedVehicles.value = mockParked;
+                        localStorage.setItem('smart_parking_parked', JSON.stringify(mockParked));
+                    }
+
+                    if (savedHistory) history.value = JSON.parse(savedHistory);
+                    if (savedVoice) selectedVoiceProfile.value = savedVoice;
+                    
+                    if (savedSettings) {
+                        const config = JSON.parse(savedSettings);
+                        dailyRate.value = config.dailyRate || DEFAULT_DAILY_RATE;
+                        capacity.value = config.capacity || DEFAULT_CAPACITY;
+                    }
+
+                    // Load WebTTS voices list
+                    loadSystemVoices();
+                    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                        window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+                    }
+                });
+
+                // Watch state changes to sync with localstorage
+                watch(parkedVehicles, (newVal) => {
+                    localStorage.setItem('smart_parking_parked', JSON.stringify(newVal));
+                }, { deep: true });
+
+                watch(history, (newVal) => {
+                    localStorage.setItem('smart_parking_history', JSON.stringify(newVal));
+                }, { deep: true });
+
+                watch(geminiApiKey, (newVal) => {
+                    localStorage.setItem('smart_parking_gemini_api_key', newVal);
+                });
+
+                // Watchers to start/stop camera stream dynamically
+                watch([activeTab, isCameraOn, isSessionActive], () => {
+                    if (isSessionActive.value && (activeTab.value === 'camera-in' || activeTab.value === 'camera-out') && isCameraOn.value) {
+                        initCameraList();
+                    } else {
+                        stopCamera();
+                    }
+                });
+
+                watch(isFullscreenCamera, () => {
+                    // Force DOM cycle wait to find correct video element
+                    nextTick(() => {
+                        const el = isFullscreenCamera.value ? fullscreenVideoRef.value : videoRef.value;
+                        if (el && cameraStream.value) {
+                            el.srcObject = cameraStream.value;
+                        }
+                    });
+                });
+
+                onBeforeUnmount(() => {
+                    stopCamera();
+                });
+
+                // Web Audio API Sound synthesizer
+                const playInstantBeep = (type) => {
+                    try {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        const ctx = new AudioContextClass();
+                        
+                        if (type === 'check-in') {
+                            const notes = [523.25, 659.25, 783.99]; 
+                            notes.forEach((freq, index) => {
+                                const osc = ctx.createOscillator();
+                                const gainNode = ctx.createGain();
+                                osc.connect(gainNode);
+                                gainNode.connect(ctx.destination);
+                                
+                                osc.frequency.setValueAtTime(freq, ctx.currentTime + index * 0.08);
+                                gainNode.gain.setValueAtTime(0.08, ctx.currentTime + index * 0.08);
+                                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + index * 0.08 + 0.15);
+                                
+                                osc.start(ctx.currentTime + index * 0.08);
+                                osc.stop(ctx.currentTime + index * 0.08 + 0.18);
+                            });
+                        } else if (type === 'check-out') {
+                            const notes = [880, 1320, 1760];
+                            notes.forEach((freq, index) => {
+                                const osc = ctx.createOscillator();
+                                const gainNode = ctx.createGain();
+                                osc.connect(gainNode);
+                                gainNode.connect(ctx.destination);
+                                
+                                osc.frequency.setValueAtTime(freq, ctx.currentTime + index * 0.05);
+                                gainNode.gain.setValueAtTime(0.06, ctx.currentTime + index * 0.05);
+                                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + index * 0.05 + 0.2);
+                                
+                                osc.start(ctx.currentTime + index * 0.05);
+                                osc.stop(ctx.currentTime + index * 0.05 + 0.25);
+                            });
+                        } else if (type === 'error') {
+                            const osc = ctx.createOscillator();
+                            const gainNode = ctx.createGain();
+                            osc.connect(gainNode);
+                            gainNode.connect(ctx.destination);
+                            
+                            osc.frequency.setValueAtTime(220, ctx.currentTime);
+                            gainNode.gain.setValueAtTime(0.12, ctx.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                            
+                            osc.start();
+                            osc.stop(ctx.currentTime + 0.3);
+                        } else {
+                            const osc = ctx.createOscillator();
+                            const gainNode = ctx.createGain();
+                            osc.connect(gainNode);
+                            gainNode.connect(ctx.destination);
+                            
+                            osc.frequency.setValueAtTime(600, ctx.currentTime);
+                            gainNode.gain.setValueAtTime(0.05, ctx.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+                            
+                            osc.start();
+                            osc.stop(ctx.currentTime + 0.06);
+                        }
+                    } catch (e) {
+                        console.warn("Lỗi khởi chạy Web Audio API:", e);
+                    }
+                };
+
+                // Native TTS Engine reader
+                const speakInstant = (text, forcedProfileId = null) => {
+                    if (!voiceEnabled.value) return;
+                    try {
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                            
+                            const utterance = new SpeechSynthesisUtterance(text);
+                            utterance.lang = 'vi-VN';
+                            
+                            const activeProfileId = forcedProfileId || selectedVoiceProfile.value;
+                            const profile = VOICE_PROFILES.find(p => p.id === activeProfileId) || VOICE_PROFILES[0];
+                            
+                            utterance.rate = profile.rate; 
+                            utterance.pitch = profile.pitch;
+                            
+                            const voices = systemVoices.value.length > 0 ? systemVoices.value : window.speechSynthesis.getVoices();
+                            const viVoices = voices.filter(v => v.lang.includes('vi-VN') || v.lang.includes('vi_VN'));
+                            
+                            let selectedVoice = null;
+                            
+                            if (profile.gender === 'female') {
+                                selectedVoice = viVoices.find(v => {
+                                    const nameLower = v.name.toLowerCase();
+                                    return (
+                                        nameLower.includes('female') || 
+                                        nameLower.includes('linh') || 
+                                        nameLower.includes('lan') || 
+                                        nameLower.includes('hoaimy') || 
+                                        nameLower.includes('lê') ||      
+                                        nameLower.includes('chi') ||
+                                        nameLower.includes('mai')
+                                    );
+                                });
+
+                                if (!selectedVoice && viVoices.length > 0) {
+                                    const femaleFallback = viVoices.find(v => {
+                                        const nameLower = v.name.toLowerCase();
+                                        return (
+                                            !nameLower.includes('male') && 
+                                            !nameLower.includes('nam') && 
+                                            !nameLower.includes('minh') &&
+                                            !nameLower.includes('gia') &&
+                                            !nameLower.includes('an')
+                                        );
+                                    });
+                                    if (femaleFallback) {
+                                        selectedVoice = femaleFallback;
+                                    }
+                                }
+                            } else if (profile.gender === 'male') {
+                                selectedVoice = viVoices.find(v => {
+                                    const nameLower = v.name.toLowerCase();
+                                    return (
+                                        nameLower.includes('male') || 
+                                        nameLower.includes('nam') || 
+                                        nameLower.includes('minh') ||
+                                        nameLower.includes('gia') ||
+                                        nameLower.includes('an')
+                                    );
+                                });
+                            }
+                            
+                            utterance.voice = selectedVoice || viVoices[0] || null;
+                            window.speechSynthesis.speak(utterance);
+                        }
+                    } catch (err) {
+                        console.error("Local TTS Engine bị lỗi:", err);
+                    }
+                };
+
+                const loadSystemVoices = () => {
+                    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                        systemVoices.value = window.speechSynthesis.getVoices();
+                    }
+                };
+
+                const showNotification = (type, text) => {
+                    notification.value = { type, text };
+                    setTimeout(() => {
+                        notification.value = null;
+                    }, 4500);
+                };
+
+                // Camera management
+                const initCameraList = async () => {
+                    cameraLoading.value = true;
+                    try {
+                        await navigator.mediaDevices.getUserMedia({ video: true });
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+                        const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                        cameras.value = videoDevices;
+                        
+                        if (videoDevices.length > 0) {
+                            const backCamera = videoDevices.find(device => 
+                                device.label.toLowerCase().includes('back') || 
+                                device.label.toLowerCase().includes('sau') || 
+                                device.label.toLowerCase().includes('environment')
+                            );
+                            const defaultId = backCamera ? backCamera.deviceId : videoDevices[0].deviceId;
+                            
+                            if (!selectedCameraId.value) {
+                                selectedCameraId.value = defaultId;
+                                await startCamera(defaultId);
+                            } else {
+                                await startCamera(selectedCameraId.value);
+                            }
+                        } else {
+                            cameraLoading.value = false;
+                            showNotification('error', 'Không tìm thấy thiết bị camera hợp lệ.');
+                        }
+                    } catch (err) {
+                        cameraLoading.value = false;
+                        showNotification('error', 'Không thể kết nối camera. Hãy cấp quyền truy cập.');
+                    }
+                };
+
+                const startCamera = async (deviceId) => {
+                    cameraLoading.value = true;
+                    stopCamera();
+                    try {
+                        const constraints = {
+                            video: deviceId 
+                                ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } 
+                                : { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+                        };
+                        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                        cameraStream.value = stream;
+
+                        nextTick(() => {
+                            const el = isFullscreenCamera.value ? fullscreenVideoRef.value : videoRef.value;
+                            if (el) {
+                                el.srcObject = stream;
+                            }
+                            cameraLoading.value = false;
+                        });
+                    } catch (err) {
+                        try {
+                            const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                            cameraStream.value = fallbackStream;
+                            nextTick(() => {
+                                const el = isFullscreenCamera.value ? fullscreenVideoRef.value : videoRef.value;
+                                if (el) {
+                                    el.srcObject = fallbackStream;
+                                }
+                                cameraLoading.value = false;
+                            });
+                        } catch (fallbackErr) {
+                            cameraLoading.value = false;
+                            showNotification('error', 'Lỗi kích hoạt camera: ' + err.message);
+                        }
+                    }
+                };
+
+                const stopCamera = () => {
+                    if (cameraStream.value) {
+                        cameraStream.value.getTracks().forEach(track => track.stop());
+                        cameraStream.value = null;
+                    }
+                };
+
+                const handleCameraChange = () => {
+                    if (selectedCameraId.value) {
+                        startCamera(selectedCameraId.value);
+                    }
+                };
+
+                const toggleCameraOnOff = () => {
+                    playInstantBeep('neutral');
+                    isCameraOn.value = !isCameraOn.value;
+                };
+
+                const toggleFullscreenCamera = (status) => {
+                    playInstantBeep('neutral');
+                    isFullscreenCamera.value = status;
+                };
+
+                const toggleVoice = () => {
+                    voiceEnabled.value = !voiceEnabled.value;
+                    playInstantBeep('neutral');
+                    showNotification('info', `Đã ${voiceEnabled.value ? 'bật' : 'tắt'} giọng đọc thông báo tự động`);
+                };
+
+                // Gemini Plate Scanner Vision AI Integration
+                const callGeminiWithRetry = async (payload, endpoint, retries = 5, delay = 1000) => {
+                    const key = geminiApiKey.value || apiKey;
+                    if (!key) {
+                        throw new Error("Chưa cấu hình API Key");
+                    }
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${endpoint}?key=${key}`;
+                    for (let i = 0; i <= retries; i++) {
+                        try {
+                            const response = await fetch(url, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (!response.ok) throw new Error(`HTTP Error Status: ${response.status}`);
+                            return await response.json();
+                        } catch (error) {
+                            if (i === retries) throw error;
+                            await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+                        }
+                    }
+                };
+
+                const analyzeLicensePlate = async (base64Image) => {
+                    isScanning.value = true;
+                    const rawBase64 = base64Image.replace(/^data:image\/\w+;base64,/, "");
+
+                    const promptText = `Bạn là hệ thống AI nhận diện biển số xe máy và ô tô thông minh của Việt Nam. 
+Hãy đọc ảnh và trích xuất đúng biển số xe trong ảnh này.
+Yêu cầu định dạng:
+- Trả về đúng chuỗi biển số xe viết hoa và có định dạng sạch, ví dụ: "29-H1 999.99" hoặc "59-A1 12345" hoặc "43-S2 567.89".
+- KHÔNG giải thích dài dòng, KHÔNG thêm từ nào khác. Chỉ trả về biển số xe.
+- Nếu không thấy biển số xe nào rõ ràng trong ảnh, hãy trả về chữ: KHONG_TIM_THAY`;
+
+                    const payload = {
+                        contents: [{
+                            role: "user",
+                            parts: [
+                                { text: promptText },
+                                { inlineData: { mimeType: "image/jpeg", data: rawBase64 } }
+                            ]
+                        }]
+                    };
+
+                    try {
+                        const result = await callGeminiWithRetry(payload, "gemini-2.5-flash-preview-09-2025");
+                        const textResult = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "KHONG_TIM_THAY";
+                        
+                        if (textResult === "KHONG_TIM_THAY" || textResult.length > 20) {
+                            isScanning.value = false;
+                            playInstantBeep('error');
+                            showNotification('error', 'Không nhận diện được biển số rõ nét. Vui lòng chụp lại hoặc tự điền.');
+                            return null;
+                        }
+                        
+                        isScanning.value = false;
+                        playInstantBeep('neutral');
+                        return textResult;
+                    } catch (err) {
+                        isScanning.value = false;
+                        playInstantBeep('error');
+                        if (err.message.includes("API Key")) {
+                            showNotification('error', 'Lỗi API Key: Hãy điền Gemini API Key trong cài đặt trước.');
+                        } else {
+                            showNotification('error', 'Lỗi kết nối AI nhận diện. Vui lòng thử lại.');
+                        }
+                        return null;
+                    }
+                };
+
+                const captureAndScan = async () => {
+                    const video = isFullscreenCamera.value ? fullscreenVideoRef.value : videoRef.value;
+                    
+                    if (!video || !canvasRef.value) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Camera chưa sẵn sàng hoạt động.');
+                        return;
+                    }
+
+                    if (video.videoWidth === 0 || video.videoHeight === 0) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Luồng dữ liệu camera đang tải, hãy thử lại sau giây lát.');
+                        return;
+                    }
+
+                    playInstantBeep('neutral'); 
+                    const canvas = canvasRef.value;
+                    const ctx = canvas.getContext('2d');
+
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    const base64Img = canvas.toDataURL('image/jpeg', 0.85);
+                    
+                    const plateDetected = await analyzeLicensePlate(base64Img);
+                    if (plateDetected) {
+                        scanResult.value = {
+                            plate: plateDetected,
+                            image: base64Img
+                        };
+                        manualPlate.value = plateDetected;
+                    }
+                };
+
+                const handleFileUpload = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                        const base64Img = event.target.result;
+                        const plateDetected = await analyzeLicensePlate(base64Img);
+                        if (plateDetected) {
+                            scanResult.value = {
+                                plate: plateDetected,
+                                image: base64Img
+                            };
+                            manualPlate.value = plateDetected;
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                };
+
+                // Parking flow operations
+                const confirmCheckIn = () => {
+                    if (!manualPlate.value.trim()) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Vui lòng điền biển số xe máy.');
+                        return;
+                    }
+
+                    const cleanPlate = manualPlate.value.toUpperCase().replace(/[\s-.]/g, '');
+                    const isAlreadyParked = parkedVehicles.value.some(v => v.licensePlate.toUpperCase().replace(/[\s-.]/g, '') === cleanPlate);
+                    if (isAlreadyParked) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Xe có biển số này hiện đã đỗ sẵn trong bãi.');
+                        return;
+                    }
+
+                    if (parkedVehicles.value.length >= capacity.value) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Bãi giữ xe đã đạt công suất tối đa!');
+                        return;
+                    }
+
+                    const newVehicle = {
+                        id: 'bike-' + Date.now(),
+                        licensePlate: manualPlate.value.toUpperCase(),
+                        entryTime: new Date().toISOString(),
+                        image: scanResult.value?.image || 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3'
+                    };
+
+                    parkedVehicles.value = [newVehicle, ...parkedVehicles.value];
+
+                    playInstantBeep('check-in');
+                    showNotification('success', `Đã cho xe vào bãi: ${newVehicle.licensePlate}`);
+                    
+                    const readingPlate = newVehicle.licensePlate.replace(/[-.\s]/g, '').split('').join(' ');
+                    speakInstant(`Xe vào thành công, biển số ${readingPlate}`);
+                    
+                    isFullscreenCamera.value = false;
+                    scanResult.value = null;
+                    manualPlate.value = '';
+                };
+
+                const confirmCheckOut = () => {
+                    if (!manualPlate.value.trim()) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Vui lòng điền biển số xe cần cho ra.');
+                        return;
+                    }
+
+                    const cleanSearchPlate = manualPlate.value.toUpperCase().replace(/[\s-.]/g, '');
+                    const vehicle = parkedVehicles.value.find(v => v.licensePlate.toUpperCase().replace(/[\s-.]/g, '') === cleanSearchPlate);
+
+                    if (!vehicle) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Không tìm thấy biển số này đang gửi trong bãi.');
+                        return;
+                    }
+
+                    const entryDate = new Date(vehicle.entryTime);
+                    const exitDate = new Date();
+                    const durationMs = exitDate - entryDate;
+                    
+                    const daysToCharge = Math.max(1, Math.ceil(durationMs / (24 * 3600 * 1000)));
+                    const finalFee = daysToCharge * dailyRate.value;
+
+                    const newHistoryEntry = {
+                        id: 'history-' + Date.now(),
+                        licensePlate: vehicle.licensePlate,
+                        entryTime: vehicle.entryTime,
+                        exitTime: exitDate.toISOString(),
+                        fee: finalFee,
+                        entryImage: vehicle.image,
+                        exitImage: scanResult.value?.image || 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3'
+                    };
+
+                    parkedVehicles.value = parkedVehicles.value.filter(v => v.id !== vehicle.id);
+                    history.value = [newHistoryEntry, ...history.value];
+
+                    playInstantBeep('check-out');
+                    showNotification('success', `Đã thanh toán thành công xe ra: ${vehicle.licensePlate}`);
+                    
+                    const readingPlate = vehicle.licensePlate.replace(/[-.\s]/g, '').split('').join(' ');
+                    speakInstant(`Xe ra thành công, biển số ${readingPlate}. Phí gửi xe là ${finalFee.toLocaleString('vi-VN')} đồng.`);
+
+                    isFullscreenCamera.value = false;
+                    scanResult.value = null;
+                    manualPlate.value = '';
+                };
+
+                const generateMockVehicle = (mode = 'in') => {
+                    const prefixes = ['29', '30', '59', '43', '75', '37', '60'];
+                    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+                    const num1 = Math.floor(1 + Math.random() * 9);
+                    const char = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    const num2 = Math.floor(10000 + Math.random() * 90000).toString();
+                    const formattedNum2 = `${num2.slice(0, 3)}.${num2.slice(3, 5)}`;
+                    const randomPlate = `${prefixes[Math.floor(Math.random() * prefixes.length)]}-${char}${num1} ${formattedNum2}`;
+
+                    const mockImages = [
+                        'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                        'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                        'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+                        'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.0.3'
+                    ];
+                    const randomImg = mockImages[Math.floor(Math.random() * mockImages.length)];
+
+                    playInstantBeep('neutral');
+                    if (mode === 'in') {
+                        scanResult.value = {
+                            plate: randomPlate,
+                            image: randomImg
+                        };
+                        manualPlate.value = randomPlate;
+                        showNotification('info', `Giả lập thành công ảnh xe mới: ${randomPlate}`);
+                    } else {
+                        if (parkedVehicles.value.length === 0) {
+                            showNotification('error', 'Bãi xe hiện đang trống, vui lòng tạo xe vào trước!');
+                            return;
+                        }
+                        const randomParked = parkedVehicles.value[Math.floor(Math.random() * parkedVehicles.value.length)];
+                        scanResult.value = {
+                            plate: randomParked.licensePlate,
+                            image: randomImg
+                        };
+                        manualPlate.value = randomParked.licensePlate;
+                        showNotification('info', `Giả lập quét thành công xe ra: ${randomParked.licensePlate}`);
+                    }
+                };
+
+                // System activation & Lock / Exit management
+                const handleActivateSystem = () => {
+                    if (!tempUserName.value.trim()) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Vui lòng điền tên người vận hành hệ thống.');
+                        return;
+                    }
+                    if (!tempStartDate.value) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Vui lòng chọn ngày bắt đầu vận hành.');
+                        return;
+                    }
+
+                    userName.value = tempUserName.value;
+                    startDate.value = tempStartDate.value;
+                    isSessionActive.value = true;
+
+                    const sessionData = { userName: tempUserName.value, startDate: tempStartDate.value };
+                    localStorage.setItem('smart_parking_user_session', JSON.stringify(sessionData));
+
+                    playInstantBeep('check-in');
+                    showNotification('success', `Đăng nhập thành công! Chào mừng ${tempUserName.value}`);
+                    speakInstant(`Xin chào ${tempUserName.value}. Hệ thống bãi xe thông minh đã sẵn sàng hoạt động.`);
+                };
+
+                const requestExitSystem = () => {
+                    confirmModal.value = {
+                        title: "Xác nhận thoát hệ thống",
+                        text: "Bạn có chắc chắn muốn thoát phiên làm việc? Hệ thống camera sẽ tự động ngắt và khóa màn hình.",
+                        type: "danger",
+                        onConfirm: () => {
+                            stopCamera();
+                            isSessionActive.value = false;
+                            localStorage.removeItem('smart_parking_user_session');
+                            playInstantBeep('check-out');
+                            speakInstant(`Hệ thống đã khóa. Hẹn gặp lại.`);
+                            showNotification('info', 'Đã thoát phiên làm việc an toàn.');
+                        }
+                    };
+                };
+
+                // Custom confirm modal trigger
+                const requestClearData = (type) => {
+                    confirmModal.value = {
+                        title: type === 'parked' ? "Giải phóng bãi xe" : "Xóa toàn bộ lịch sử",
+                        text: type === 'parked' 
+                            ? "Bạn có chắc muốn xóa sạch toàn bộ xe hiện đang đỗ trong bãi? Hành động này không thể hoàn tác."
+                            : "Hành động này sẽ xóa vĩnh viễn toàn bộ nhật ký thu phí ra vào. Bạn chắc chắn chứ?",
+                        type: "danger",
+                        onConfirm: () => {
+                            if (type === 'parked') {
+                                parkedVehicles.value = [];
+                                localStorage.removeItem('smart_parking_parked');
+                                playInstantBeep('check-out');
+                                showNotification('success', 'Đã dọn trống bãi xe.');
+                            } else {
+                                history.value = [];
+                                localStorage.removeItem('smart_parking_history');
+                                playInstantBeep('check-out');
+                                showNotification('success', 'Đã xóa toàn bộ lịch sử ra vào.');
+                            }
+                        }
+                    };
+                };
+
+                const requestDeleteHistoryByDate = (dateStr) => {
+                    if (!dateStr) {
+                        playInstantBeep('error');
+                        showNotification('error', 'Vui lòng chọn ngày cần xóa lịch sử.');
+                        return;
+                    }
+                    
+                    const formattedDate = new Date(dateStr).toLocaleDateString('vi-VN');
+                    confirmModal.value = {
+                        title: `Xóa lịch sử ngày ${formattedDate}`,
+                        text: `Toàn bộ dữ liệu ra vào và giao dịch thu phí của ngày ${formattedDate} sẽ bị loại bỏ vĩnh viễn khỏi nhật ký.`,
+                        type: "danger",
+                        onConfirm: () => {
+                            history.value = history.value.filter(item => {
+                                const itemDate = new Date(item.exitTime).toLocaleDateString('en-CA');
+                                return itemDate !== dateStr;
+                            });
+                            playInstantBeep('check-out');
+                            showNotification('success', `Đã dọn sạch lịch sử ngày ${formattedDate}.`);
+                        }
+                    };
+                };
+
+                const executeConfirm = () => {
+                    if (confirmModal.value && confirmModal.value.onConfirm) {
+                        confirmModal.value.onConfirm();
+                    }
+                    confirmModal.value = null;
+                };
+
+                const selectVoiceProfile = (id) => {
+                    selectedVoiceProfile.value = id;
+                    localStorage.setItem('smart_parking_voice_profile', id);
+                    playInstantBeep('neutral');
+                };
+
+                const testVoiceProfile = (id) => {
+                    playInstantBeep('neutral');
+                    const profile = VOICE_PROFILES.find(p => p.id === id);
+                    const sampleText = profile.gender === 'female' 
+                        ? "Kiểm tra giọng nữ thông báo bãi xe máy." 
+                        : profile.gender === 'male' 
+                        ? "Kiểm tra giọng nam thông báo bãi xe máy." 
+                        : "Hệ thống rô bốt AI đã kết nối.";
+                    speakInstant(sampleText, id);
+                };
+
+                const findParkedVehicle = (plate) => {
+                    const cleanPlate = plate.toUpperCase().replace(/[\s-.]/g, '');
+                    return parkedVehicles.value.find(v => v.licensePlate.toUpperCase().replace(/[\s-.]/g, '') === cleanPlate);
+                };
+
+                const requestVehicleCheckOut = (plate) => {
+                    activeTab.value = 'camera-out';
+                    manualPlate.value = plate;
+                };
+
+                // Helper Formatters
+                const formatDate = (isoString) => {
+                    if (!isoString) return '';
+                    return new Date(isoString).toLocaleDateString('vi-VN');
+                };
+
+                const formatTime = (isoString) => {
+                    if (!isoString) return '';
+                    return new Date(isoString).toLocaleTimeString('vi-VN');
+                };
+
+                const formatCurrency = (amount) => {
+                    if (amount === undefined || amount === null) return '0 đ';
+                    return amount.toLocaleString('vi-VN') + ' đ';
+                };
+
+                const handleImageError = (e) => {
+                    e.target.src = 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400';
+                };
+
+                const calculateDurationStr = (entryTime) => {
+                    const entryT = new Date(entryTime);
+                    const exitT = new Date();
+                    const durMs = exitT - entryT;
+                    
+                    const totalMins = Math.floor(durMs / (60 * 1000));
+                    const d = Math.floor(totalMins / (24 * 60));
+                    const h = Math.floor((totalMins % (24 * 60)) / 60);
+                    const m = totalMins % 60;
+                    
+                    return `${d > 0 ? d + ' ngày ' : ''}${h}h ${m}m`;
+                };
+
+                const calculateDaysToCharge = (entryTime) => {
+                    const entryT = new Date(entryTime);
+                    const exitT = new Date();
+                    const durMs = exitT - entryT;
+                    return Math.max(1, Math.ceil(durMs / (24 * 3600 * 1000)));
+                };
+
+                const calculateHistoricalDuration = (entryTime, exitTime) => {
+                    const entryT = new Date(entryTime);
+                    const exitT = new Date(exitTime);
+                    const durMs = exitT - entryT;
+                    
+                    const totalMins = Math.floor(durMs / (60 * 1000));
+                    const d = Math.floor(totalMins / (24 * 60));
+                    const h = Math.floor((totalMins % (24 * 60)) / 60);
+                    const m = totalMins % 60;
+                    
+                    return `${d > 0 ? d + ' ngày ' : ''}${h}h ${m}m`;
+                };
+
+                // Computation / Getters
+                const currentOccupancyRate = computed(() => {
+                    if (!capacity.value) return 0;
+                    return Math.round((parkedVehicles.value.length / capacity.value) * 100);
+                });
+
+                const totalRevenue = computed(() => {
+                    return history.value.reduce((acc, curr) => acc + (curr.fee || 0), 0);
+                });
+
+                const vehiclesToday = computed(() => {
+                    const todayStr = new Date().toDateString();
+                    return history.value.filter(item => new Date(item.exitTime).toDateString() === todayStr).length;
+                });
+
+                const entriesToday = computed(() => {
+                    const todayStr = new Date().toDateString();
+                    const currentEntries = parkedVehicles.value.filter(item => new Date(item.entryTime).toDateString() === todayStr).length;
+                    const histEntries = history.value.filter(item => new Date(item.entryTime).toDateString() === todayStr).length;
+                    return currentEntries + histEntries;
+                });
+
+                const filteredParkedVehicles = computed(() => {
+                    return parkedVehicles.value.filter(v => 
+                        v.licensePlate.toLowerCase().includes(parkedSearchQuery.value.toLowerCase())
+                    );
+                });
+
+                const filteredHistory = computed(() => {
+                    return history.value.filter(item => {
+                        const matchesSearch = item.licensePlate.toLowerCase().includes(searchQuery.value.toLowerCase());
+                        const matchesDate = filterDate.value 
+                            ? new Date(item.exitTime).toLocaleDateString('en-CA') === filterDate.value 
+                            : true;
+                        return matchesSearch && matchesDate;
+                    });
+                });
+
+                return {
+                    // State
+                    activeTab,
+                    setActiveTab,
+                    isSessionActive,
+                    userName,
+                    startDate,
+                    tempUserName,
+                    tempStartDate,
+                    parkedVehicles,
+                    history,
+                    dailyRate,
+                    capacity,
+                    confirmModal,
+                    isScanning,
+                    cameraLoading,
+                    cameraStream,
+                    cameras,
+                    selectedCameraId,
+                    scanResult,
+                    manualPlate,
+                    voiceEnabled,
+                    notification,
+                    selectedVoiceProfile,
+                    isCameraOn,
+                    isFullscreenCamera,
+                    searchQuery,
+                    parkedSearchQuery,
+                    filterDate,
+                    geminiApiKey,
+                    
+                    // Refs
+                    videoRef,
+                    fullscreenVideoRef,
+                    canvasRef,
+
+                    // Consts
+                    voiceProfiles: VOICE_PROFILES,
+
+                    // Methods
+                    playInstantBeep,
+                    speakInstant,
+                    handleActivateSystem,
+                    requestExitSystem,
+                    requestClearData,
+                    requestDeleteHistoryByDate,
+                    executeConfirm,
+                    handleCameraChange,
+                    toggleCameraOnOff,
+                    toggleFullscreenCamera,
+                    toggleVoice,
+                    captureAndScan,
+                    handleFileUpload,
+                    confirmCheckIn,
+                    confirmCheckOut,
+                    generateMockVehicle,
+                    selectVoiceProfile,
+                    testVoiceProfile,
+                    findParkedVehicle,
+                    requestVehicleCheckOut,
+                    
+                    // Formatters
+                    formatDate,
+                    formatTime,
+                    formatCurrency,
+                    handleImageError,
+                    calculateDurationStr,
+                    calculateDaysToCharge,
+                    calculateHistoricalDuration,
+
+                    // Computed
+                    currentOccupancyRate,
+                    totalRevenue,
+                    vehiclesToday,
+                    entriesToday,
+                    filteredParkedVehicles,
+                    filteredHistory
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
